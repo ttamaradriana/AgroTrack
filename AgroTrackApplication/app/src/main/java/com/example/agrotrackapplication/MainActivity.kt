@@ -37,7 +37,15 @@ class MainActivity : ComponentActivity() {
     )
 
     private val db by lazy { AgroDatabase.getInstance(this) }
-    private val syncRepo by lazy { AgroSyncRepository(db.loteSyncDao(), AgroRetrofitClient.api) }
+    private val syncRepo by lazy {
+        AgroSyncRepository(
+            loteDao = db.loteSyncDao(),
+            api = AgroRetrofitClient.api,
+            tareaDao = db.tareaSyncDao(),
+            produccionDao = db.produccionSyncDao(),
+            inventarioDao = db.inventarioSyncDao()
+        )
+    }
 
     private val prefsSesion by lazy { getSharedPreferences("agro_sesion_usuario", MODE_PRIVATE) }
 

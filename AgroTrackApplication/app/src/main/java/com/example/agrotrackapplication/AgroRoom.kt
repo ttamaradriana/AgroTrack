@@ -1,13 +1,13 @@
 package com.example.agrotrackapplication
 
-import android.content.Context
 import androidx.room.Dao
-import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import android.content.Context
+import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
@@ -125,4 +125,53 @@ interface InventarioSyncDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: InventarioSyncEntity)
+}
+
+@Database(
+    entities = [
+        LoteSyncEntity::class,
+        TareaSyncEntity::class,
+        ProduccionSyncEntity::class,
+        InventarioSyncEntity::class
+    ],
+    version = 2,
+    exportSchema = false
+)
+abstract class AgroDatabase : RoomDatabase() {
+    abstract fun loteSyncDao(): LoteSyncDao
+    abstract fun tareaSyncDao(): TareaSyncDao
+    abstract fun produccionSyncDao(): ProduccionSyncDao
+    abstract fun inventarioSyncDao(): InventarioSyncDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: AgroDatabase? = null
+
+        fun getInstance(context: Context): AgroDatabase {
+            return INSTANCE ?: synchronized(this) {
+                val instance = Room.databaseBuilder(
+                    context.applicationContext,
+                    AgroDatabase::class.java,
+                    "agrotrack_db"
+                )
+                    .addMigrations(MIGRATION_1_2)
+                    .build()
+                INSTANCE = instance
+                instance
+            }
+        }
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE lotes_sync ADD COLUMN syncStatus TEXT NOT NULL DEFAULT 'PENDING'")
+                db.execSQL("ALTER TABLE lotes_sync ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE tareas_sync ADD COLUMN syncStatus TEXT NOT NULL DEFAULT 'PENDING'")
+                db.execSQL("ALTER TABLE tareas_sync ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE produccion_sync ADD COLUMN syncStatus TEXT NOT NULL DEFAULT 'PENDING'")
+                db.execSQL("ALTER TABLE produccion_sync ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE inventario_sync ADD COLUMN syncStatus TEXT NOT NULL DEFAULT 'PENDING'")
+                db.execSQL("ALTER TABLE inventario_sync ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+    }
 }
