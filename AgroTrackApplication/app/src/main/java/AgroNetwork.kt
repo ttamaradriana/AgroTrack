@@ -7,7 +7,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
-
+import retrofit2.http.Query
 data class IdRefDto(
     val id: Long
 )
@@ -38,7 +38,7 @@ data class UsuarioDto(
 
 interface AgroApiService {
     @GET("api/lotes")
-    suspend fun obtenerLotes(): List<LoteDto>
+    suspend fun obtenerLotes(@Query("usuarioId") usuarioId: Long): List<LoteDto>
 
     @POST("api/lotes")
     suspend fun crearLote(@Body lote: LoteDto): Response<LoteDto>
@@ -60,6 +60,7 @@ object AgroRetrofitClient {
 
     @Volatile
     private var apiInstance: AgroApiService? = null
+
     fun init(context: Context) {
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         currentBaseUrl = normalizarUrl(

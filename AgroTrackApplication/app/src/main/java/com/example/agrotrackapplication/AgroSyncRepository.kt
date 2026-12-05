@@ -107,7 +107,7 @@ class AgroSyncRepository(
             }
         }
 
-        val remotos = api.obtenerLotes()
+        val remotos = api.obtenerLotes(usuarioId)
             .filter { it.usuario?.id == null || it.usuario.id == usuarioId }
 
         for (remoto in remotos) {
